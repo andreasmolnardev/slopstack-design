@@ -31,11 +31,19 @@ docker compose up --build
 
 Persistent application data is stored in the `design-data` volume. Back it up while the service is stopped. Configure a reverse proxy with HTTPS before allowing remote access. The first account is created through PocketBase's admin setup flow.
 
+## Workspace
+
+- **Home** registers repositories, starts design sessions, and lists existing sessions.
+- **Canvas Editor** provides a layer tree, an editable canvas, and an inspector for properties, questions, reviews, and revision history. The canvas model is inspired by Synara IDE: documents contain positioned frames, each with a structured tree of element and text layers, plus viewport and revision data. Variants let a session explore multiple directions.
+- **Settings** contains account, MCP connection, connector, general preference, and project membership controls.
+
+See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution.
+
 ## Agent workflow
 
-Connect an MCP client to `/mcp` using a PocketBase user bearer token. The endpoint accepts stateless JSON-RPC over HTTP. Implemented methods are `initialize`, `ping`, `tools/list`, and `tools/call`; tools include `list_projects`, `register_project`, `create_design_session`, `read_design_context`, `submit_proposal`, and `read_reviews`. Human review actions are recorded by the authenticated web API and appear in `read_reviews`. Upload screenshots as multipart field `file` to `/api/design/sessions/{sessionId}/previews`, then submit its returned URL as `screenshot` on `submit_proposal`. External preview URLs can be submitted as `preview_url`.
+Connect an MCP client to `/mcp` using a PocketBase user bearer token. The endpoint accepts stateless JSON-RPC over HTTP. Implemented methods are `initialize`, `ping`, `tools/list`, and `tools/call`; tools include `list_projects`, `register_project`, `create_design_session`, `read_design_context`, `submit_proposal`, and `read_reviews`. The canvas toolset also includes `create_mockup`, `update_mockup`, `create_variant`, `ask_design_question`, `get_design_feedback`, `get_approved_design`, `canvas_list_frames`, `canvas_upsert_frame`, `canvas_patch_layer`, and `canvas_delete_frame`. The Settings MCP section shows the live tool list and connection configuration. Human review actions are recorded by the authenticated web API and appear in `read_reviews`. Upload screenshots as multipart field `file` to `/api/design/sessions/{sessionId}/previews`, then submit its returned URL as `screenshot` on `submit_proposal`. External preview URLs can be submitted as `preview_url`.
 
-The web UI can be opened on a review session with `/?session={sessionId}`. It lists proposals, records approval or requested changes, and exposes session creation. An approval records intent only; an agent must make and report repository changes separately.
+The web UI can be opened on a review session with `/?session={sessionId}`. It opens the associated session in the canvas editor, where reviewers can record feedback and decisions. An approval records intent only; an agent must make and report repository changes separately.
 
 ## Review principles
 
