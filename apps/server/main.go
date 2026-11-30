@@ -27,6 +27,7 @@ func main() {
 	pb.OnServe().BindFunc(func(e *core.ServeEvent) error {
 		app.RegisterDesignMCPRoute(e)
 		app.RegisterDesignReviewRoutes(e)
+		app.RegisterCanvasRoutes(e)
 		static := filepath.Join("public")
 		if _, err := os.Stat(static); err == nil {
 			e.Router.GET("/{path...}", func(event *core.RequestEvent) error {

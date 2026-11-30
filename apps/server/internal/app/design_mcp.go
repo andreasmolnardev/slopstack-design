@@ -310,14 +310,14 @@ func RegisterDesignReviewRoutes(e *core.ServeEvent) {
 
 func designMCPTools() []map[string]any {
 	str := map[string]any{"type": "string"}
-	return []map[string]any{
+	return append(canvasMCPTools(), []map[string]any{
 		{"name": "list_projects", "description": "List projects registered by the authenticated user", "inputSchema": map[string]any{"type": "object", "properties": map[string]any{}}},
 		{"name": "register_project", "description": "Register a code repository for design work", "inputSchema": map[string]any{"type": "object", "properties": map[string]any{"name": str, "repository_url": str, "metadata": map[string]any{"type": "object"}}, "required": []string{"name", "repository_url"}}},
 		{"name": "create_design_session", "description": "Start a design review session and attach inspected component, token, screenshot, or preview context", "inputSchema": map[string]any{"type": "object", "properties": map[string]any{"project_id": str, "title": str, "context": map[string]any{"type": "object"}}, "required": []string{"project_id", "title"}}},
 		{"name": "read_design_context", "description": "Read project metadata and the design context attached to a session", "inputSchema": map[string]any{"type": "object", "properties": map[string]any{"project_id": str, "session_id": str}, "required": []string{"project_id"}}},
 		{"name": "submit_proposal", "description": "Submit a design direction or a new revision for review", "inputSchema": map[string]any{"type": "object", "properties": map[string]any{"session_id": str, "title": str, "description": str, "preview_url": str, "screenshot": str, "revision_of": str}, "required": []string{"session_id", "title"}}},
 		{"name": "read_reviews", "description": "Read feedback and decisions for a proposal", "inputSchema": map[string]any{"type": "object", "properties": map[string]any{"proposal_id": str}, "required": []string{"proposal_id"}}},
-	}
+	}...)
 }
 
 func callDesignMCPTool(app core.App, owner, name string, args map[string]any) (any, error) {
@@ -396,6 +396,6 @@ func callDesignMCPTool(app core.App, owner, name string, args map[string]any) (a
 		rows, err := designQueryMaps(app.DB().NewQuery("SELECT r.id,r.decision,r.feedback,r.created FROM design_reviews r JOIN design_proposals p ON p.id=r.proposal JOIN design_sessions s ON s.id=p.session LEFT JOIN design_project_members m ON m.project=s.project WHERE p.id={:proposal} AND (s.owner={:owner} OR m.user={:owner}) ORDER BY r.created").Bind(map[string]any{"proposal": arg("proposal_id"), "owner": owner}))
 		return rows, err
 	default:
-		return nil, fmt.Errorf("unknown tool %q", name)
+		return callCanvasMCPTool(app, owner, name, args)
 	}
 }
